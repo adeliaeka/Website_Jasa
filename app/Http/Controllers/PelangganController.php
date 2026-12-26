@@ -119,3 +119,55 @@ class PelangganController extends Controller
                 'layanan_id' => 'Layanan tidak ditemukan.'
             ])->withInput();
         }
+        $layanan = $layanans[$request->layanan_id];
+
+        $pesanan = session()->get('pemesanan', []);
+
+        $pesanan[] = [
+            'kode' => 'PSN-' . strtoupper(Str::random(6)),
+            'nama' => $request->nama,
+            'whatsapp' => $request->whatsapp,
+            'email' => $request->email,
+            'layanan' => $layanan['nama'],
+            'layanan_id' => $request->layanan_id,
+            'tanggal' => $request->tanggal,
+            'waktu' => $request->waktu,
+            'alamat' => $request->alamat,
+            'catatan' => $request->catatan,
+            'harga' => $layanan['harga'],
+            'status' => 'Menunggu Konfirmasi',
+        ];
+
+        session()->put('pemesanan', $pesanan);
+
+        return redirect()->route('pelanggan.riwayat')
+            ->with('success', 'Pemesanan berhasil dibuat!');
+    }
+
+    // Halaman riwayat
+    public function riwayat()
+    {
+        $pesanan = session()->get('pemesanan', []);
+
+        return view('pelanggan.riwayat', compact('pesanan'));
+    }
+
+    // Batalkan pesanan
+    public function batalkan($kode)
+    {
+        $pesanan = session()->get('pemesanan', []);
+
+        foreach ($pesanan as $key => $item) {
+            if ($item['kode'] === $kode) {
+                if ($item['status'] === 'Menunggu Konfirmasi') {
+                    $pesanan[$key]['status'] = 'Dibatalkan';
+                }
+            }
+        }
+
+        session()->put('pemesanan', $pesanan);
+
+        return redirect()->route('pelanggan.riwayat')
+            ->with('success', 'Status pemesanan berhasil diperbarui.');
+    }
+}
