@@ -68,3 +68,77 @@
                                     {{ $layanan['nama'] }}
                                 </option>
                             @endforeach
+
+                             </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Total Harga</label>
+                        <input type="text" id="totalHarga"
+                               class="form-control" readonly
+                               placeholder="Pilih layanan terlebih dahulu">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tanggal Pemesanan</label>
+                            <input type="date" name="tanggal"
+                                   class="form-control"
+                                   min="{{ date('Y-m-d') }}"
+                                   value="{{ old('tanggal') }}" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Waktu Pemesanan</label>
+                            <input type="time" name="waktu"
+                                   class="form-control"
+                                   value="{{ old('waktu') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Alamat Pengerjaan</label>
+                        <textarea name="alamat" class="form-control"
+                                  rows="3" required>{{ old('alamat') }}</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Catatan Tambahan</label>
+                        <textarea name="catatan" class="form-control"
+                                  rows="3">{{ old('catatan') }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Konfirmasi Pemesanan
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const layanan = document.getElementById('layanan');
+    const totalHarga = document.getElementById('totalHarga');
+
+    function hitungHarga() {
+        const harga = layanan.options[layanan.selectedIndex]
+            .getAttribute('data-harga');
+
+        if (harga) {
+            totalHarga.value = 'Rp' +
+                Number(harga).toLocaleString('id-ID');
+        } else {
+            totalHarga.value = '';
+        }
+    }
+
+    layanan.addEventListener('change', hitungHarga);
+
+    hitungHarga();
+</script>
+
+@endsection
