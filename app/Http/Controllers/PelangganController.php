@@ -35,3 +35,87 @@ class PelangganController extends Controller
                 'penyedia' => 'Tim Fotografer',
                 'pekerjaan' => ['Foto Produk', 'Dokumentasi Acara', 'Foto Profesional']
             ],
+             4 => [
+                'nama' => 'Jasa Penulisan Artikel',
+                'kategori' => 'Penulisan',
+                'deskripsi' => 'Layanan pembuatan artikel, konten, dan penulisan digital.',
+                'harga' => 100000,
+                'penyedia' => 'Tim Content Writer',
+                'pekerjaan' => ['Artikel Blog', 'Konten Website', 'Deskripsi Produk']
+            ],
+        ];
+    }
+
+    // Halaman detail layanan
+    public function detail($id)
+    {
+        $layanan = $this->dataLayanan()[$id] ?? abort(404);
+
+        return view('pelanggan.detail', compact('layanan'));
+    }
+
+    // Halaman konsultasi
+    public function konsultasi()
+    {
+        return view('pelanggan.konsultasi');
+    }
+
+    // Proses konsultasi
+    public function kirimKonsultasi(Request $request)
+    {
+        $request->validate([
+            'nama' => 'required|string|max:100',
+            'email' => 'required|email',
+            'whatsapp' => 'required|string|max:20',
+            'kategori' => 'required',
+            'pertanyaan' => 'required|string|max:1000',
+        ]);
+
+        $konsultasi = session()->get('konsultasi', []);
+
+        $konsultasi[] = [
+            'kode' => 'KSL-' . strtoupper(Str::random(6)),
+            'nama' => $request->nama,
+            'email' => $request->email,
+            'whatsapp' => $request->whatsapp,
+            'kategori' => $request->kategori,
+            'pertanyaan' => $request->pertanyaan,
+            'tanggal' => now()->format('d-m-Y'),
+        ];
+
+        session()->put('konsultasi', $konsultasi);
+
+        return redirect()->route('pelanggan.konsultasi')
+            ->with('success', 'Konsultasi berhasil dikirim!');
+    }
+
+    // Halaman pemesanan
+    public function pemesanan(Request $request)
+    {
+        $layanans = $this->dataLayanan();
+        $id = $request->query('layanan');
+
+        return view('pelanggan.pemesanan', compact('layanans', 'id'));
+    }
+
+    // Proses pemesanan
+    public function simpanPemesanan(Request $request)
+    {
+        $request->validate([
+            'nama' => 'required|string|max:100',
+            'whatsapp' => 'required|string|max:20',
+            'email' => 'required|email',
+            'layanan_id' => 'required|integer',
+            'tanggal' => 'required|date|after_or_equal:today',
+            'waktu' => 'required',
+            'alamat' => 'required|string|max:500',
+            'catatan' => 'nullable|string|max:1000',
+        ]);
+
+        $layanans = $this->dataLayanan();
+
+        if (!isset($layanans[$request->layanan_id])) {
+            return back()->withErrors([
+                'layanan_id' => 'Layanan tidak ditemukan.'
+            ])->withInput();
+        }
